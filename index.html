@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教育ARG MAKER - SYSTEM CORE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Enable class-based dark mode
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        cyber: {
+                            cyan: '#06b6d4',
+                            purple: '#8b5cf6',
+                            red: '#ef4444',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Noto Sans JP', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!--
+      ==========================================================================
+      Edu-ARG Builder Studio - Main Interface
+      ==========================================================================
+      このHTMLファイルは、アプリケーションの基本構造を定義します。
+      Tailwind CSSによるスタイリングと、Lucide Iconsによるアイコン表示を使用しています。
+    -->
+</head>
+
+<body
+    class="flex h-screen text-slate-800 bg-slate-50 dark:text-slate-300 dark:bg-slate-950 overflow-hidden font-sans selection:bg-cyber-cyan selection:text-slate-900 transition-colors duration-300">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen"
+        class="fixed inset-0 bg-slate-50 dark:bg-slate-950 z-50 flex flex-col items-center justify-center overflow-hidden font-mono text-slate-900 dark:text-white select-none transition-colors duration-300">
+        <!-- Visual Effects Layers -->
+        <div class="absolute inset-0 bg-noise opacity-[0.03] dark:opacity-[0.05] pointer-events-none"></div>
+        <div id="vignette-effect" class="absolute inset-0 pointer-events-none"></div>
+        <div class="glitch-overlay absolute inset-0 pointer-events-none opacity-20 dark:opacity-50"></div>
+
+        <!-- Theme Toggle Button -->
+        <button onclick="toggleTheme()"
+            class="absolute top-6 right-6 p-3 rounded-lg bg-slate-200/50 dark:bg-white/5 hover:bg-slate-300/50 dark:hover:bg-white/10 border border-slate-300 dark:border-white/20 transition-all duration-300"
+            title="テーマ切り替え">
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-cyber-cyan"></i>
+            <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-slate-600"></i>
+        </button>
+
+        <!-- Content -->
+        <div class="relative z-10 text-center space-y-12">
+            <!-- Title with Glitch Effect -->
+            <div class="glitch-container relative inline-block mb-8">
+                <h1 class="text-6xl md:text-8xl font-bold tracking-tighter text-slate-900 dark:text-white glitch-text"
+                    data-text="教育ARG MAKER">
+                    教育ARG MAKER
+                </h1>
+                <div class="text-xs text-cyan-600 dark:text-cyber-cyan tracking-[0.5em] mt-4 opacity-80">EDUCATIONAL ARG
+                    MAKER SYSTEM</div>
+            </div>
+
+            <!-- Menu Buttons -->
+            <div class="flex flex-col items-center gap-6 w-full max-w-xs mx-auto">
+                <button onclick="showEditor()"
+                    class="group relative w-full py-4 px-8 bg-slate-900/5 dark:bg-white/5 hover:bg-slate-900/10 dark:hover:bg-white/10 border border-slate-400 dark:border-white/20 hover:border-cyber-cyan transition-all duration-300 overflow-hidden">
+                    <div
+                        class="absolute inset-0 bg-cyber-cyan/10 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300">
+                    </div>
+                    <span
+                        class="relative z-10 font-bold tracking-widest text-lg text-slate-800 dark:text-white group-hover:text-cyber-cyan transition-colors">つくる</span>
+                    <div
+                        class="absolute top-0 right-0 w-2 h-2 border-t border-r border-slate-400 dark:border-white/50 group-hover:border-cyber-cyan transition-colors">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-slate-400 dark:border-white/50 group-hover:border-cyber-cyan transition-colors">
+                    </div>
+                </button>
+
+                <button onclick="showTutorial()"
+                    class="group relative w-full py-4 px-8 bg-slate-900/5 dark:bg-white/5 hover:bg-slate-900/10 dark:hover:bg-white/10 border border-slate-400 dark:border-white/20 hover:border-cyber-purple transition-all duration-300 overflow-hidden">
+                    <div
+                        class="absolute inset-0 bg-cyber-purple/10 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300">
+                    </div>
+                    <span
+                        class="relative z-10 font-bold tracking-widest text-lg text-slate-800 dark:text-white group-hover:text-cyber-purple transition-colors">つくりかた</span>
+                    <div
+                        class="absolute top-0 right-0 w-2 h-2 border-t border-r border-slate-400 dark:border-white/50 group-hover:border-cyber-purple transition-colors">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-slate-400 dark:border-white/50 group-hover:border-cyber-purple transition-colors">
+                    </div>
+                </button>
+            </div>
+
+            <div class="text-[10px] text-slate-400 dark:text-slate-500 mt-12 font-mono">
+                SYSTEM STATUS: ONLINE<br>
+                VERSION 3.23
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <div id="tutorial-modal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div
+            class="bg-slate-900 border border-slate-700 w-full max-w-4xl h-[80vh] flex flex-col rounded-lg shadow-2xl relative overflow-hidden">
+            <button onclick="hideTutorial()" class="absolute top-4 right-4 text-slate-400 hover:text-white z-10">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+            <div class="p-6 border-b border-slate-800 bg-slate-950">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i data-lucide="book-open" class="text-cyber-purple"></i> つくりかたガイド
+                </h2>
+            </div>
+            <div class="flex-1 overflow-y-auto p-8 text-slate-300 space-y-8">
+                <!-- Quick Start -->
+                <div
+                    class="bg-gradient-to-r from-cyber-cyan/10 to-cyber-purple/10 border border-cyber-cyan/30 rounded-lg p-6">
+                    <h3 class="text-lg font-bold text-cyber-cyan mb-3 flex items-center gap-2">
+                        <i data-lucide="zap" class="w-5 h-5"></i> クイックスタート
+                    </h3>
+                    <p class="text-sm mb-4">教育ARGゲームを作成するための基本的な流れは以下の通りです：</p>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="px-3 py-1 bg-cyber-cyan/20 rounded text-cyber-cyan font-mono">基本設定</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                        <span class="px-3 py-1 bg-cyan-500/20 rounded text-cyan-400 font-mono">到達目標</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                        <span class="px-3 py-1 bg-purple-500/20 rounded text-purple-400 font-mono">学びの評価</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                        <span class="px-3 py-1 bg-green-500/20 rounded text-green-400 font-mono">シナリオ</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+                        <span class="px-3 py-1 bg-orange-500/20 rounded text-orange-400 font-mono">ビルド</span>
+                    </div>
+                </div>
+
+                <!-- Step 1 -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-white border-l-4 border-cyber-cyan pl-4 flex items-center gap-3">
+                        <span
+                            class="bg-cyber-cyan text-slate-900 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">1</span>
+                        基本設定
+                    </h3>
+                    <div class="bg-slate-800/50 rounded-lg p-5 space-y-3">
+                        <p><strong class="text-cyber-cyan">目的：</strong>プロジェクト名と作成者を設定します</p>
+                        <ul class="list-disc list-inside text-sm space-y-1 text-slate-400">
+                            <li>プロジェクト名には学習テーマを含めると分かりやすいです</li>
+                            <li>この情報は配布資料にも使用されます</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-white border-l-4 border-red-400 pl-4 flex items-center gap-3">
+                        <span
+                            class="bg-red-400 text-slate-900 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">2</span>
+                        到達目標（Before/After）
+                    </h3>
+                    <div class="bg-slate-800/50 rounded-lg p-5 space-y-3">
+                        <p><strong class="text-red-400">目的：</strong>学習者の現状と目標状態を明確にします</p>
+                        <ul class="list-disc list-inside text-sm space-y-1 text-slate-400">
+                            <li><strong>Before：</strong>学習前の状態（例：ペルソナという言葉を知らない）</li>
+                            <li><strong>After：</strong>学習後の目標状態（例：ペルソナを作成できる）</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-white border-l-4 border-purple-400 pl-4 flex items-center gap-3">
+                        <span
+                            class="bg-purple-400 text-slate-900 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">3</span>
+                        学びの評価（ICEモデル）
+                    </h3>
+                    <div class="bg-slate-800/50 rounded-lg p-5 space-y-3">
+                        <p><strong class="text-purple-400">目的：</strong>AIによる自動評価のための基準を設定します</p>
+                        <ul class="list-disc list-inside text-sm space-y-1 text-slate-400">
+                            <li><strong>I（Ideas）：</strong>基礎知識・用語の理解</li>
+                            <li><strong>C（Connections）：</strong>概念同士の関連付け</li>
+                            <li><strong>E（Extensions）：</strong>応用・実践への活用</li>
+                        </ul>
+                        <div class="mt-3 p-3 bg-cyber-cyan/10 border border-cyber-cyan/30 rounded text-sm">
+                            <strong class="text-cyber-cyan">💡 ヒント：</strong>
+                            学習テーマを入力して「自動生成」ボタンを押すと、AIが評価基準を提案します
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-white border-l-4 border-green-400 pl-4 flex items-center gap-3">
+                        <span
+                            class="bg-green-400 text-slate-900 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">4</span>
+                        ストーリー作成
+                    </h3>
+                    <div class="bg-slate-800/50 rounded-lg p-5 space-y-3">
+                        <p><strong class="text-green-400">目的：</strong>ゲームの流れ（ノード）を設計します</p>
+                        <div class="grid grid-cols-2 gap-4 mt-3">
+                            <div class="bg-slate-900/50 p-3 rounded">
+                                <h4 class="text-sm font-bold text-cyber-cyan mb-2">キャラクター設定</h4>
+                                <p class="text-xs text-slate-400">ゲーム内で登場するヒロインの設定。AIで自動生成も可能。</p>
+                            </div>
+                            <div class="bg-slate-900/50 p-3 rounded">
+                                <h4 class="text-sm font-bold text-purple-400 mb-2">ミッション構築</h4>
+                                <p class="text-xs text-slate-400">ICE評価に基づくミッションを設計。学習要素を組み込みます。</p>
+                            </div>
+                            <div class="bg-slate-900/50 p-3 rounded">
+                                <h4 class="text-sm font-bold text-orange-400 mb-2">メタパラメーター</h4>
+                                <p class="text-xs text-slate-400">理解度・信頼度などのパラメーターをカスタマイズ。</p>
+                            </div>
+                            <div class="bg-slate-900/50 p-3 rounded">
+                                <h4 class="text-sm font-bold text-green-400 mb-2">シーン管理</h4>
+                                <p class="text-xs text-slate-400">ゲームの各画面（ホーム、チャット、検索等）を編集。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5 & 6 -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold text-white border-l-4 border-orange-400 pl-4 flex items-center gap-3">
+                        <span
+                            class="bg-orange-400 text-slate-900 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">5</span>
+                        紙資料 & ビルド
+                    </h3>
+                    <div class="bg-slate-800/50 rounded-lg p-5 space-y-3">
+                        <p><strong class="text-orange-400">紙資料：</strong>プレイヤーに配布する導入用資料を作成・編集できます</p>
+                        <p><strong class="text-cyan-400">ビルド：</strong>「ゲームを書き出し」ボタンでHTMLファイルをダウンロード</p>
+                        <div class="mt-3 p-3 bg-green-500/10 border border-green-500/30 rounded text-sm">
+                            <strong class="text-green-400">✅ 完成したHTMLファイルは：</strong>
+                            ブラウザで開くだけでプレイ可能！インストール不要です。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-6">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="lightbulb" class="w-5 h-5 text-yellow-400"></i> 便利な機能
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div class="flex items-start gap-3">
+                            <i data-lucide="save" class="w-4 h-4 text-cyber-cyan mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">保存/読み込み</strong>
+                                <p class="text-slate-400 text-xs">ヘッダーのボタンでプロジェクトをJSONファイルとして保存・復元</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <i data-lucide="moon" class="w-4 h-4 text-purple-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">ダークモード</strong>
+                                <p class="text-slate-400 text-xs">月/太陽アイコンでライト/ダークモードを切り替え</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-yellow-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">AI自動生成</strong>
+                                <p class="text-slate-400 text-xs">各所の「自動生成」ボタンでAIがコンテンツを提案</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-green-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">リアルタイムプレビュー</strong>
+                                <p class="text-slate-400 text-xs">画面右側でスマホ表示をリアルタイム確認</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container (Editor UI) -->
+    <div id="app-container" class="hidden flex h-screen w-full transition-opacity duration-500 opacity-0">
+        <!-- Background Grid Effect -->
+        <div class="fixed inset-0 bg-grid-pattern opacity-[0.03] pointer-events-none z-0"></div>
+
+        <!-- 
+      Left Sidebar: Navigation (左サイドバー: ナビゲーション)
+      ステップごとのメニューと、APIキー設定などのグローバルなコントロールを配置します。
+    -->
+        <aside
+            class="w-72 bg-slate-50 dark:bg-slate-900/80 backdrop-blur-md border-r border-slate-200 dark:border-slate-800 flex flex-col z-20 shadow-2xl relative transition-colors duration-300">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-800 relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-1 h-full bg-cyber-cyan"></div>
+                <h1
+                    class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-3 tracking-wider font-mono">
+                    <i data-lucide="cpu" class="text-cyber-cyan w-6 h-6"></i>
+                    教育ARG MAKER
+                </h1>
+                <p class="text-[10px] text-slate-500 mt-2 uppercase tracking-[0.1em] font-mono">V3.23 // システム稼働中</p>
+
+                <!-- Decorative line -->
+                <div
+                    class="absolute bottom-0 right-0 w-1/2 h-[1px] bg-gradient-to-l from-slate-400 dark:from-slate-700 to-transparent">
+                </div>
+            </div>
+
+            <!-- Project Info Inputs -->
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 space-y-2">
+                <div>
+                    <label class="text-[10px] text-slate-500 font-mono mb-1 block">プロジェクト名</label>
+                    <input type="text" id="sidebar-project-title" placeholder="例：人間中心設計"
+                        class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1.5 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-cyber-cyan transition"
+                        oninput="projectData.meta.title = this.value; renderNav();">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-500 font-mono mb-1 block">制作者</label>
+                    <input type="text" id="sidebar-project-author" placeholder="例：Ryo"
+                        class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1.5 text-sm text-slate-800 dark:text-white focus:outline-none focus:border-cyber-cyan transition"
+                        oninput="projectData.meta.author = this.value; renderNav();">
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1" id="step-nav">
+                <!-- Dynamic Nav Items -->
+            </nav>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+                <label class="text-[10px] text-slate-500 font-mono mb-1 block">GEMINI API KEY</label>
+                <input type="password" id="global-api-key" placeholder="Enter Key..."
+                    class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs text-cyber-cyan font-mono focus:outline-none focus:border-cyber-cyan transition"
+                    onchange="updateGlobalApiKey(this.value)">
+            </div>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between text-[10px] text-slate-600 font-mono">
+                    <div>
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+                            セキュア接続 確立
+                        </div>
+                        ID: <span class="text-cyber-cyan">USR-001</span>
+                    </div>
+                    <!-- Save Status Indicator (Compact) -->
+                    <div id="save-status" class="flex items-center gap-1 opacity-50">
+                        <div class="w-1.5 h-1.5 rounded-full bg-slate-400" id="save-status-dot"></div>
+                        <span id="save-status-text" class="hidden">保存済み</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons Grid -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="toggleTheme()"
+                        class="p-2 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 transition"
+                        title="テーマ切り替え">
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                    </button>
+                    <button onclick="loadProject()"
+                        class="p-2 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 transition"
+                        title="読み込み">
+                        <i data-lucide="folder-open" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="saveProject()"
+                        class="p-2 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 transition"
+                        title="保存">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 
+      Center: Main Editor Area (中央: メイン編集エリア)
+      各ステップの入力フォームや設定画面がここに動的に描画されます。
+      内容は script.js の renderStep() 関数によって制御されます。
+    -->
+        <main
+            class="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-slate-950 relative z-10 transition-colors duration-300">
+            <!-- Editor Content Area -->
+            <div id="editor-content-wrapper" class="flex-1 overflow-x-hidden relative flex flex-col">
+                <!-- Minimal Title Bar (Moved from Header) -->
+                <div class="px-8 py-4 shrink-0 flex items-center justify-between pointer-events-none sticky top-0 z-20">
+                    <div class="pointer-events-auto">
+                        <h2 id="current-step-title"
+                            class="text-2xl font-bold text-slate-800 dark:text-white tracking-tight opacity-50 hover:opacity-100 transition-opacity">
+                            読み込み中...</h2>
+                        <p id="current-step-desc" class="hidden">インターフェース初期化中...</p>
+                    </div>
+                </div>
+
+                <div id="editor-content" class="flex-1 overflow-y-auto p-8 pt-0 pb-32 scrollbar-thin">
+                    <!-- Dynamic Content Forms -->
+                </div>
+            </div>
+
+            <!-- Bottom Navigation for Wizard -->
+            <div
+                class="absolute bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-800 p-4 px-8 flex justify-between items-center z-30 backdrop-blur-md transition-colors duration-300">
+                <button onclick="prevStep()" id="btn-prev"
+                    class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition flex items-center gap-2 disabled:opacity-30 disabled:hover:text-slate-500 dark:disabled:hover:text-slate-400 font-mono text-xs tracking-widest uppercase">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i> 戻る
+                </button>
+
+                <div class="flex flex-col items-center">
+                    <div id="progress-stripe-bar" class="progress-stripe-container mb-1">
+                        <!-- Progress stripes will be injected via JS -->
+                    </div>
+                    <span id="step-indicator"
+                        class="text-[10px] font-mono text-cyan-600 dark:text-cyber-cyan tracking-widest">PHASE 1 /
+                        6</span>
+                </div>
+
+                <button onclick="nextStep()" id="btn-next" class="cyber-button-primary">
+                    <span class="flex items-center gap-2">
+                        次へ <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </span>
+                </button>
+            </div>
+
+
+        </main>
+        <!-- 
+      Right: Preview Panel (右サイドバー: プレビュー)
+      作成中のゲーム画面（スマホ画面）をリアルタイムでプレビューします。
+    -->
+        <aside id="right-panel"
+            class="w-[380px] bg-slate-100 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center p-6 relative z-20 transition-all duration-300">
+
+            <!-- iPhone Frame -->
+            <div class="iphone-frame">
+                <div class="iphone-titanium-frame">
+                    <!-- Side Buttons -->
+                    <div class="iphone-side-button iphone-button-silent"></div>
+                    <div class="iphone-side-button iphone-button-vol-up"></div>
+                    <div class="iphone-side-button iphone-button-vol-down"></div>
+                    <div class="iphone-side-button iphone-button-power"></div>
+
+                    <!-- Screen Bezel -->
+                    <div class="iphone-bezel">
+                        <!-- Dynamic Island -->
+                        <div class="iphone-dynamic-island">
+                            <div class="iphone-camera"></div>
+                        </div>
+
+                        <!-- Screen Content -->
+                        <div id="preview-screen" class="iphone-screen">
+                            <!-- Content injected via JS -->
+                        </div>
+
+                        <!-- Home Indicator -->
+                        <div class="iphone-home-indicator"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    </div><!-- End App Container -->
+
+    <!-- AI Loading Overlay (Moved to Body Root) -->
+    <div id="ai-loading-overlay"
+        class="hidden fixed inset-0 z-[999] flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm">
+        <div class="relative w-24 h-24 mb-6">
+            <div class="absolute inset-0 border-4 border-slate-800 rounded-full"></div>
+            <div
+                class="absolute inset-0 border-4 border-t-cyber-cyan border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin">
+            </div>
+            <div
+                class="absolute inset-4 border-4 border-t-cyber-purple border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin-reverse opacity-70">
+            </div>
+        </div>
+        <p id="loading-text" class="font-bold text-xl text-white tracking-widest font-mono">AI処理中...</p>
+        <p class="text-xs text-cyber-cyan mt-2 font-mono blink">システムを閉じないでください</p>
+    </div>
+
+    <!-- Epic Download Loading Overlay (Moved to Body Root) -->
+    <div id="download-overlay"
+        class="hidden fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden">
+        <!-- Animated Background -->
+        <div class="absolute inset-0 bg-slate-950">
+            <div id="download-bg-blocks" class="absolute inset-0 overflow-hidden"></div>
+            <div class="absolute inset-0 bg-gradient-radial from-transparent via-slate-950/50 to-slate-950">
+            </div>
+        </div>
+        <!-- Scanline Effect -->
+        <div class="absolute inset-0 pointer-events-none"
+            style="background: repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(6,182,212,0.03) 2px, rgba(6,182,212,0.03) 4px);">
+        </div>
+
+        <!-- Main Progress Circle -->
+        <div class="relative z-10 flex flex-col items-center">
+            <!-- Outer Rotating Ring -->
+            <div class="relative w-64 h-64">
+                <!-- Background glow -->
+                <div class="absolute inset-[-20px] rounded-full bg-cyber-cyan/10 blur-3xl animate-pulse"></div>
+
+                <!-- Outer decorative arc (segments) -->
+                <svg class="absolute inset-0 w-full h-full animate-spin" style="animation-duration: 8s;">
+                    <circle cx="128" cy="128" r="120" fill="none" stroke="rgba(6,182,212,0.1)" stroke-width="2"
+                        stroke-dasharray="30 15" />
+                </svg>
+
+                <!-- Middle ring with progress -->
+                <svg class="absolute inset-0 w-full h-full" style="transform: rotate(-90deg);">
+                    <circle cx="128" cy="128" r="100" fill="none" stroke="rgba(100,116,139,0.3)" stroke-width="4" />
+                    <circle id="download-progress-ring" cx="128" cy="128" r="100" fill="none"
+                        stroke="url(#progressGradient)" stroke-width="6" stroke-linecap="round"
+                        stroke-dasharray="628.32" stroke-dashoffset="628.32"
+                        style="transition: stroke-dashoffset 0.1s ease-out;" />
+                    <defs>
+                        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#06b6d4" />
+                            <stop offset="50%" stop-color="#22d3ee" />
+                            <stop offset="100%" stop-color="#67e8f9" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+
+                <!-- Inner ring (counter-rotating) -->
+                <svg class="absolute inset-8 w-48 h-48 animate-spin-reverse" style="animation-duration: 6s;">
+                    <circle cx="96" cy="96" r="80" fill="none" stroke="rgba(6,182,212,0.15)" stroke-width="2"
+                        stroke-dasharray="10 20" />
+                </svg>
+
+                <!-- Decorative arcs -->
+                <div class="absolute inset-6 rounded-full border-2 border-dashed border-slate-700 animate-spin"
+                    style="animation-duration: 20s;"></div>
+
+                <!-- Center content -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="download-percent" class="text-5xl font-bold text-cyber-cyan font-mono"
+                        style="text-shadow: 0 0 30px rgba(6,182,212,0.8);">0</span>
+                    <span class="text-xl text-slate-400 font-mono">%</span>
+                </div>
+
+                <!-- Glowing dots on circle -->
+                <div
+                    class="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-cyber-cyan rounded-full shadow-[0_0_15px_#06b6d4] animate-pulse">
+                </div>
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-2 h-2 bg-cyan-300 rounded-full shadow-[0_0_10px_#67e8f9] animate-pulse"
+                    style="animation-delay: 0.5s;"></div>
+            </div>
+
+            <!-- Status Text -->
+            <div class="mt-10 text-center">
+                <p id="download-status" class="text-2xl font-bold text-white tracking-[0.2em] font-mono mb-2"
+                    style="text-shadow: 0 0 20px rgba(255,255,255,0.3);">INITIALIZING...</p>
+                <p class="text-xs text-cyber-cyan/70 tracking-widest font-mono">GENERATING GAME FILE</p>
+            </div>
+
+            <!-- Progress bar at bottom -->
+            <div class="mt-8 w-80">
+                <div class="h-1 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="download-progress-bar"
+                        class="h-full bg-gradient-to-r from-cyber-cyan via-cyan-400 to-cyan-300 rounded-full transition-all duration-100"
+                        style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Modal (Moved to Body Root) -->
+    <div id="mission-modal"
+        class="fixed inset-0 z-[2000] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div id="mission-modal-content"
+            class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+
+    <!-- Character Modal (Moved to Body Root) -->
+    <div id="character-modal"
+        class="fixed inset-0 z-[2000] hidden items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div id="character-modal-content"
+            class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full mx-4 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <!-- Content will be injected -->
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="script.js"></script>
+</body>
+
+</html>
