@@ -429,7 +429,7 @@ const templateCharacters = [
         nameReading: 'れん',
         age: '小学5年生',
         role: '知りたがりな小学生',
-        icon: '', // No default image
+        icon: 'image/ren.png', // Placeholder
         color: 'from-orange-400 to-red-500',
         personality: '好奇心旺盛で素直。「なんで？」「どうして？」が口癖。難しい言葉はわからないけど、新しいことを知るのが大好き。',
         location: '近所の公園',
@@ -444,7 +444,7 @@ const templateCharacters = [
         nameReading: 'あおい',
         age: '中学2年生',
         role: '少し反抗期な中学生',
-        icon: '',
+        icon: 'image/aoi.png',
         color: 'from-sky-400 to-blue-500',
         personality: '「勉強なんて役に立たない」と言いつつ、実は世の中の仕組みに興味がある。学校の先生の説明には納得していない。',
         location: '放課後の教室',
@@ -459,7 +459,7 @@ const templateCharacters = [
         nameReading: 'つばさ',
         age: '高校2年生',
         role: '進路に迷う高校生',
-        icon: '',
+        icon: 'image/tsubasa.png',
         color: 'from-emerald-400 to-green-500',
         personality: '真面目で成績は良いが、詰め込み教育に疲れを感じている。「テストのための暗記」ではなく「生きた知識」を求めている。',
         location: '図書室の窓際',
@@ -474,7 +474,7 @@ const templateCharacters = [
         nameReading: 'みなと',
         age: '大学1年生',
         role: '文系学部の大学生',
-        icon: '',
+        icon: 'image/minato.png',
         color: 'from-violet-400 to-purple-500',
         personality: '芸術・文学専攻で、論理的・科学的な話は苦手意識がある。一般教養の単位のために必死だが、専門用語で躓いている。',
         location: '大学のカフェテリア',
@@ -6042,15 +6042,73 @@ window.onload = render;
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>${data.meta.title}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
     <style>
-        body { background: #0f172a; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; overflow: hidden; }
-        .device-frame { width: 100%; max-width: 400px; height: 100%; max-height: 800px; background: white; position: relative; overflow: hidden; display: flex; flex-col; }
-        @media(min-width: 450px) { .device-frame { height: 85vh; border-radius: 40px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); border: 8px solid #334155; } }
+        /* iOS height fix */
+        html, body { 
+            height: 100%; 
+            height: -webkit-fill-available;
+        }
+        body { 
+            background: #0f172a; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; 
+            overflow: hidden;
+            /* Prevent pull-to-refresh and overscroll */
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
+            /* Safe area support */
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+        .device-frame { 
+            width: 100%; 
+            max-width: 400px; 
+            height: 100%; 
+            height: -webkit-fill-available;
+            max-height: 800px; 
+            background: white; 
+            position: relative; 
+            overflow: hidden; 
+            display: flex; 
+            flex-direction: column;
+            /* Touch optimization */
+            touch-action: pan-y;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        /* Desktop only: Show device frame */
+        @media(min-width: 1025px) { 
+            .device-frame { 
+                height: 85vh; 
+                border-radius: 40px; 
+                box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); 
+                border: 8px solid #334155; 
+            } 
+        }
+        /* Mobile/Tablet: Full screen on phones and tablets */
+        @media(max-width: 1024px) { 
+            .device-frame { 
+                max-width: none;
+                max-height: none; 
+                border-radius: 0; 
+                height: 100%;
+                height: -webkit-fill-available;
+            }
+            body {
+                padding: 0;
+            }
+        }
         
         /* Mesh Background */
         .mesh-bg {
